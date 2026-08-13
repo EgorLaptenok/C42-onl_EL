@@ -13,9 +13,9 @@ public class Converter {
         Scanner scanner = new Scanner(System.in);
         while (flagA) {
             System.out.println("Выберите способ: \nМассив: 1\nРекурсия: 2");
-            chose = scanner.nextInt();
+            chose = readInt(scanner);
             System.out.println("Введите десятичное число");
-            number = scanner.nextInt();
+            number = readInt(scanner);
             String readF = "";
             if (chose == 1) {
                 try (FileReader fr = new FileReader("src/tz/count")) {
@@ -35,16 +35,57 @@ public class Converter {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-                flagA = false;
             } else if (chose == 2) {
-
+                try (FileReader fr = new FileReader("src/tz/count")) {
+                    int i;
+                    while ((i = fr.read()) != -1) {
+                        readF += (char) i;
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
                 System.out.println();
                 System.out.println("Способ перевода: Рекурсия");
-                System.out.println(stepRecursion(number));
+                String result = stepRecursion(number);
+                System.out.println(result);
+                try (FileWriter fw = new FileWriter("src/tz/count")) {
+                    fw.write(readF + "\nРезультат: " + result);
+                    fw.flush();
 
-                flagA = false;
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
             } else {
                 System.out.println("Некорректный выбор");
+                continue;
+            }
+
+            boolean answered = false;
+            while (!answered) {
+                System.out.println("Хотите ввести другое десятичное число?\n1.да\n2.нет");
+                int repeat = readInt(scanner);
+                if (repeat == 1) {
+                    answered = true;
+                } else if (repeat == 2) {
+                    answered = true;
+                    flagA = false;
+                } else {
+                    System.out.println("Некорректный выбор");
+                }
+            }
+        }
+        System.out.println();
+        System.out.println("Все результаты сохранены в файле: \"count\"");
+        System.out.println("Работа программы завершена");
+    }
+
+    public static int readInt(Scanner scanner) {
+        while (true) {
+            String input = scanner.next();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Ошибка: введено не целое число. Повторите ввод:");
             }
         }
     }
@@ -78,21 +119,13 @@ public class Converter {
         return trueConvertArr;
     }
 
-    public static String convertRecursion(int number) {
-        if (number == 0) {
-            return "";
-        }
-        //int count = number / 2;
-        //int temp = number % 2;
-        //System.out.println(number + " / " + 2 + " = " + count + " остаток " + temp);
-        return convertRecursion((number / 2) + (number % 2));
-    }
     public static String stepRecursion(int number){
         if(number == 0){
             return "";
         }
-        System.out.println(number + " / " + 2 + " = " + number / 2 + " остаток " +  number % 2);
-        String step =  number + " / " + 2 + " = " + number / 2 + " остаток " + number % 2;
-        return step + convertRecursion(number);
+        int count = number / 2;
+        int temp = number % 2;
+        System.out.println(number + " / " + 2 + " = " + count + " остаток " + temp);
+        return stepRecursion(count) + temp;
     }
 }
